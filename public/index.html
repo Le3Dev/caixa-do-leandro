@@ -139,10 +139,10 @@
   .brand { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
   .brand h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: -0.015em; text-wrap: balance; }
   .brand small { color: var(--muted); font-size: .8rem; }
-  .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 2px; }
+  .tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 2px; }
   .tab {
     appearance: none; border: 0; background: transparent; color: var(--muted);
-    font-weight: 600; font-size: clamp(.7rem, 3.2vw, .84rem); padding: 9px 1px; border-radius: 999px; cursor: pointer; white-space: nowrap; letter-spacing: -.01em;
+    font-weight: 600; font-size: clamp(.62rem, 2.85vw, .82rem); padding: 9px 1px; border-radius: 999px; cursor: pointer; white-space: nowrap; letter-spacing: -.01em;
   }
   .tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .1); }
 
@@ -197,6 +197,50 @@
   .link.danger { color: var(--danger); }
   .row-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .row-actions .spacer { flex: 1; }
+
+  /* ---------- Treino ---------- */
+  .tr-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .tr-dia { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 1px; text-align: center; min-height: 58px; cursor: pointer; color: var(--ink); font: inherit; }
+  .tr-dia b { display: block; font-size: .82rem; }
+  .tr-dia small { display: block; font-size: .68rem; color: var(--muted); line-height: 1.2; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-dia[aria-selected="true"] { border-color: var(--invest); box-shadow: inset 0 0 0 1px var(--invest); }
+  .tr-dia.feito small { color: var(--invest); font-weight: 600; }
+  .tr-dia.hoje b::after { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--invest); margin-left: 3px; vertical-align: middle; }
+  .tr-hero { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .tr-prog { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; }
+  .tr-ring { width: 58px; height: 58px; flex: none; }
+  .tr-ex { border-top: 1px solid var(--line); padding-top: 12px; }
+  .tr-exh { display: flex; justify-content: space-between; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding: 0; text-align: left; min-height: 44px; color: var(--ink); font: inherit; cursor: pointer; }
+  .tr-exh b { font-weight: 600; }
+  .tr-meta { font-size: .8rem; color: var(--muted); }
+  .tr-tag { display: inline-block; font-size: .74rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--invest-soft); color: var(--invest); margin-top: 4px; }
+  .tr-tag.w { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  .tr-chk { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 14px; color: transparent; }
+  .tr-ex.ok .tr-chk { background: var(--invest); border-color: var(--invest); color: var(--bg); }
+  .tr-sets { display: none; padding-bottom: 4px; }
+  .tr-ex.open .tr-sets { display: block; }
+  .tr-set { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin-top: 8px; }
+  .tr-set > span { font-size: .8rem; color: var(--muted); }
+  .tr-set input { width: 100%; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); text-align: right; }
+  .tr-ok { height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 600; cursor: pointer; }
+  .tr-ok.on { background: var(--invest); border-color: var(--invest); color: var(--bg); }
+  .tr-last { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+  .tr-vol { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) 2.4em; gap: 6px 10px; align-items: center; font-size: .85rem; }
+  .tr-vol b { text-align: right; }
+  .tr-bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .tr-bar i { display: block; height: 100%; background: var(--invest); border-radius: 99px; transition: width .3s; }
+  .tr-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .tr-duo .row { display: flex; justify-content: space-between; font-size: .85rem; gap: 6px; }
+  .tr-ref { border-top: 1px solid var(--line); padding-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
+  .tr-ref h4 { font-size: .95rem; font-weight: 600; }
+  .tr-ref p { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+  .tr-ops { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .tr-comi { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 18px; cursor: pointer; }
+  .tr-comi.on { background: var(--invest); border-color: var(--invest); color: var(--bg); }
+  .tr-livre { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; font-size: .88rem; }
+  #tr-graf { position: relative; height: 190px; }
+  #tr-graf svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #tr-exsel { width: 100%; font: inherit; font-size: 16px; background: transparent; color: var(--ink); border: 0; }
 
   /* Plano do mês */
   .plano-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -591,6 +635,7 @@
       <button class="tab" role="tab" id="tab-mim" data-tab="mim" aria-controls="aba-mim" aria-selected="false">Para mim</button>
       <button class="tab" role="tab" id="tab-patrimonio" data-tab="patrimonio" aria-controls="aba-patrimonio" aria-selected="false">Patrimônio<span class="tab-dot" id="tab-dot" hidden></span></button>
       <button class="tab" role="tab" id="tab-projetos" data-tab="projetos" aria-controls="aba-projetos" aria-selected="false">Projetos</button>
+      <button class="tab" role="tab" id="tab-treino" data-tab="treino" aria-controls="aba-treino" aria-selected="false">Treino</button>
       <button class="tab" role="tab" id="tab-ajustes" data-tab="ajustes" aria-controls="aba-ajustes" aria-selected="false">Ajustes</button>
     </nav>
   </header>
@@ -962,6 +1007,20 @@
       <div id="mim-proj"></div>
     </div>
 
+  </section>
+
+  <!-- Treino -->
+  <section class="panel" id="aba-treino" role="tabpanel" aria-labelledby="tab-treino" hidden>
+    <div class="tr-week" id="tr-week" role="tablist" aria-label="Dias da semana"></div>
+    <div class="card" id="tr-treino" aria-live="polite"></div>
+    <div class="card" id="tr-vol"></div>
+    <div class="card" id="tr-dieta"></div>
+    <div class="card" id="tr-evol">
+      <h3>Evolução das cargas</h3>
+      <p class="hint">Maior carga de cada treino. Cada degrau para cima é a regra de progressão funcionando.</p>
+      <label class="field" for="tr-exsel">Exercício<span class="input"><select id="tr-exsel"></select></span></label>
+      <div id="tr-graf"></div>
+    </div>
   </section>
 
   <!-- Ajustes -->
@@ -1369,7 +1428,7 @@
   try { calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { calmo = false; }
   const app = document.querySelector('.app');
   const tabs = document.querySelector('.tabs');
-  const ORDEM = ['mes', 'mim', 'patrimonio', 'projetos', 'ajustes'];
+  const ORDEM = ['mes', 'mim', 'patrimonio', 'projetos', 'treino', 'ajustes'];
 
   let revelado = false;   // só anima depois que a abertura saiu
   let quieto = null;      // enquanto espera a tela parar de mudar para revelar
@@ -5209,6 +5268,174 @@
     }
   }
 
+  /* ---------- Treino ----------
+     Plano fixo da semana. Cada dia de treino vira um documento em "treinos" (id = data), com as séries
+     feitas de cada exercício; a dieta do dia fica em "dieta" (id = data). "Última vez" e "Subir carga"
+     saem do treino anterior em que o exercício apareceu. */
+  const TR_DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+  const TR_ORD = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
+  const TR_NOME = { seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 'Sex', sab: 'Sáb', dom: 'Dom' };
+  // c: composto (descanso maior); p: inferior pesado (+5 kg); t: segundos; sem: sem carga
+  const TR_PLANO = {
+    ter: { n: 'Superior A', f: 'força', s: 'Sup. A', ex: [['Supino reto com barra', 4, 6, 8, 'c'], ['Remada curvada ou cavalinho', 4, 6, 8, 'c'], ['Desenvolvimento com halteres sentado', 3, 8, 10, 'c'], ['Puxada na frente, pegada aberta', 3, 8, 10], ['Elevação lateral com halteres', 3, 12, 15], ['Tríceps francês com halter (acima da cabeça)', 3, 10, 12], ['Rosca direta com barra W', 3, 8, 12]] },
+    qua: { n: 'Inferior A', f: 'foco quadríceps', s: 'Inf. A', ex: [['Agachamento livre', 4, 6, 8, 'cp'], ['Leg press 45°', 3, 10, 12], ['Cadeira flexora sentada', 3, 10, 12], ['Cadeira extensora (encosto reclinado)', 3, 12, 15], ['Panturrilha em pé', 4, 10, 15], ['Abdominal na polia', 3, 10, 15]] },
+    sex: { n: 'Superior B', f: 'volume', s: 'Sup. B', ex: [['Supino inclinado com halteres', 4, 8, 10, 'c'], ['Puxada pegada neutra ou barra fixa', 3, 8, 12], ['Remada unilateral com halter', 3, 8, 12, 'c'], ['Crucifixo na polia ou peck deck', 3, 12, 15], ['Elevação lateral na polia', 4, 12, 15], ['Rosca inclinada com halteres', 3, 10, 12], ['Tríceps na polia com corda', 3, 10, 12]] },
+    sab: { n: 'Inferior B', f: 'foco posterior e glúteo', s: 'Inf. B', ex: [['Levantamento terra romeno', 4, 6, 8, 'cp'], ['Agachamento búlgaro', 3, 8, 12, '', ' cada perna'], ['Cadeira flexora sentada', 3, 10, 12], ['Cadeira extensora (encosto reclinado)', 3, 12, 15], ['Panturrilha em pé', 4, 10, 15], ['Prancha', 3, 30, 60, 't']] },
+    dom: { n: 'Ombros e braços', f: '', s: 'Ombro', ex: [['Elevação lateral (halteres ou polia)', 4, 12, 15], ['Crucifixo invertido ou face pull', 3, 12, 15], ['Tríceps acima da cabeça na polia com corda', 3, 10, 12], ['Rosca Scott ou rosca na polia (de costas pra máquina)', 3, 10, 12], ['Tríceps na polia com barra reta', 2, 12, 15], ['Rosca martelo', 2, 10, 12], ['Elevação de pernas', 3, 12, 15, 'sem']] }
+  };
+  const trEx = (a) => ({ nome: a[0], s: a[1], min: a[2], max: a[3], c: (a[4] || '').includes('c'), p: (a[4] || '').includes('p'), seg: a[4] === 't', semKg: a[4] === 't' || a[4] === 'sem', x: a[5] || '' });
+  const TR_VOL = [['Peito', 11], ['Costas', 13], ['Ombro lateral', 11], ['Bíceps', 16], ['Tríceps', 16], ['Quadríceps', 16], ['Posterior', 10], ['Panturrilha', 8]];
+  const TR_REF = [
+    { id: 'cafe', n: 'Café da manhã', k: 500, p: 30, o: [['A', '3 ovos mexidos, 1 pão francês, 1 fatia de muçarela, 1 banana e café sem açúcar'], ['B', 'Iogurte natural, 1 dose de whey, 2 colheres de sopa de aveia e 1 banana']] },
+    { id: 'alm', n: 'Almoço fora', k: 700, p: 45, o: [['Prato', 'Metade salada e legumes (1 colher de azeite), 5 colheres de arroz, 1 concha de feijão, carne grelhada de 1,5 a 2 palmas. Evite fritura, empanado, maionese e molho cremoso']] },
+    { id: 'pre', n: 'Lanche da tarde · pré-treino', k: 400, p: 30, dica: '1 a 2 h antes de treinar', o: [['A', 'Sanduíche com 2 fatias de pão integral, atum em água ou 100 g de frango, 1 colher de requeijão light e 1 fruta'], ['B', '1 dose de whey, 1 banana e 1 colher de sopa de pasta de amendoim']] },
+    { id: 'jan', n: 'Jantar no trabalho', k: 550, p: 40, o: [['Marmita', '5 colheres de arroz, 1 concha de feijão, 120 g de frango e legumes'], ['Plano B', '2 sanduíches de atum ou frango e 1 fruta']] },
+    { id: 'ext', n: 'Lanche no trabalho, se bater fome', k: 150, p: 8, o: [['', '1 fruta e 1 iogurte natural']] }
+  ];
+  function trSemana() {
+    // datas de segunda a domingo da semana de hoje
+    const h = new Date(); const dw = (h.getDay() + 6) % 7;
+    const seg = new Date(h.getFullYear(), h.getMonth(), h.getDate() - dw);
+    const out = {};
+    TR_ORD.forEach((d, i) => { out[d] = isoDe(new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + i)); });
+    return out;
+  }
+  const trHojeDia = () => TR_DIAS[new Date().getDay()];
+  const trDoc = (iso) => (S.treinos || []).find((t) => t.id === iso) || null;
+  const trSeries = (iso, nome) => ((trDoc(iso) || {}).series || {})[nome] || [];
+  function trUltima(nome, antesDe) {
+    // treino mais recente, antes dessa data, em que o exercício teve alguma série feita
+    const lista = (S.treinos || []).filter((t) => t.id < antesDe && Array.isArray((t.series || {})[nome]) && t.series[nome].some((x) => x && x.ok)).sort((a, b) => b.id.localeCompare(a.id));
+    if (!lista.length) return null;
+    const ss = lista[0].series[nome].filter((x) => x && x.ok);
+    return { data: lista[0].id, kg: Math.max(0, ...ss.map((x) => parseNum(x.kg) || 0)), reps: ss.map((x) => parseInt(x.r, 10) || 0), n: lista[0].series[nome].length };
+  }
+  const trPasso = (e) => (e.p ? 5 : e.c ? 2 : 1);
+  function trCompleto(iso, dia) {
+    const p = TR_PLANO[dia]; if (!p) return false;
+    return p.ex.every((a) => { const ss = trSeries(iso, a[0]); return Array.from({ length: a[1] }, (_, j) => ss[j] && ss[j].ok).every(Boolean); });
+  }
+  function renderTreino() {
+    const box = $('#tr-treino'); if (!box) return;
+    const sem = trSemana(), hoje = trHojeDia();
+    if (!S.trDia) S.trDia = hoje;
+    if (S.trAberto == null) S.trAberto = 0;
+    $('#tr-week').innerHTML = TR_ORD.map((d) => {
+      const p = TR_PLANO[d], f = p && trCompleto(sem[d], d);
+      return '<button class="tr-dia' + (d === hoje ? ' hoje' : '') + (f ? ' feito' : '') + '" role="tab" aria-selected="' + (d === S.trDia) + '" data-trdia="' + d + '"><b>' + TR_NOME[d] + '</b><small>' + (p ? (f ? 'Feito' : p.s) : 'Folga') + '</small></button>';
+    }).join('');
+    const d = S.trDia, iso = sem[d], p = TR_PLANO[d];
+    if (!p) {
+      let prox = '';
+      for (let k = 1; k < 8; k++) { const n = TR_ORD[(TR_ORD.indexOf(d) + k) % 7]; if (TR_PLANO[n]) { prox = (k === 1 ? 'amanhã, ' : '') + TR_NOME[n].toLowerCase() + ' (' + TR_PLANO[n].n + ')'; break; } }
+      box.innerHTML = '<h3>' + (d === hoje ? 'Hoje' : TR_NOME[d]) + ' · folga</h3><p class="hint">Dia livre. Caminhada leve se quiser. O próximo treino é ' + prox + '.</p>';
+      return;
+    }
+    const exs = p.ex.map(trEx);
+    const tot = exs.reduce((a, e) => a + e.s, 0);
+    const fe = exs.reduce((a, e) => a + trSeries(iso, e.nome).slice(0, e.s).filter((x) => x && x.ok).length, 0);
+    const C = 2 * Math.PI * 24, pct = tot ? fe / tot : 0;
+    let h = '<div class="tr-hero"><div><p class="hint">' + (d === hoje ? 'Hoje' : TR_NOME[d] + ' ' + dataCurta(iso)) + ' · ' + p.n + (p.f ? ' (' + p.f + ')' : '') + '</p>' +
+      '<div class="tr-prog">' + fe + ' <span class="hint" style="font-size:1rem;font-weight:500">de ' + tot + ' séries</span></div>' +
+      '<p class="hint" style="margin-top:4px">Comece com 2 a 3 séries leves de aquecimento no primeiro exercício.</p></div>' +
+      '<svg class="tr-ring" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="24" fill="none" stroke="var(--surface-2)" stroke-width="7"/><circle cx="29" cy="29" r="24" fill="none" stroke="var(--invest)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C * (1 - pct) + '" transform="rotate(-90 29 29)"/></svg></div>';
+    exs.forEach((e, i) => {
+      const u = trUltima(e.nome, iso);
+      const bateu = u && u.reps.length >= e.s && u.reps.slice(0, e.s).every((r) => r >= e.max);
+      const sug = e.semKg || !u ? null : (bateu ? u.kg + trPasso(e) : u.kg);
+      const ss = trSeries(iso, e.nome);
+      const ok = Array.from({ length: e.s }, (_, j) => ss[j] && ss[j].ok).every(Boolean);
+      const faixa = e.s + ' x ' + (e.min === e.max ? e.min : e.min + '-' + e.max) + (e.seg ? ' s' : '') + e.x;
+      let tag = '';
+      if (!e.semKg) tag = !u ? '<span class="tr-tag w">Primeira vez: escolha a carga</span>' : bateu ? '<span class="tr-tag">Subir carga: ' + num1.format(sug) + ' kg</span>' : '<span class="tr-tag w">Manter ' + num1.format(u.kg) + ' kg</span>';
+      h += '<div class="tr-ex' + (ok ? ' ok' : '') + (S.trAberto === i ? ' open' : '') + '"><button class="tr-exh" type="button" data-trab="' + i + '" aria-expanded="' + (S.trAberto === i) + '"><span><b>' + esc(e.nome) + '</b><br><span class="tr-meta">' + faixa + ' · descanso ' + (e.c ? '2-3 min' : '60-90 s') + '</span><br>' + tag + '</span><span class="tr-chk" aria-hidden="true">✓</span></button><div class="tr-sets">';
+      if (u) h += '<p class="tr-last">Última vez (' + dataCurta(u.data) + '): ' + (e.seg ? u.reps.map((r) => r + ' s').join(' · ') : (e.semKg ? '' : num1.format(u.kg) + ' kg × ') + u.reps.join(', ')) + (bateu && !e.semKg ? ' — bateu o topo em todas, então sobe.' : '') + '</p>';
+      for (let j = 0; j < e.s; j++) {
+        const L = ss[j] || {};
+        const kgV = L.kg != null && L.kg !== '' ? L.kg : (sug != null ? num1.format(sug) : '');
+        h += '<div class="tr-set"><span>' + (j + 1) + 'ª</span>' + (e.semKg ? '<span></span>' : '<input inputmode="decimal" aria-label="Carga da série ' + (j + 1) + ' em kg" placeholder="kg" data-trk="' + i + '_' + j + '" data-trf="kg" value="' + esc(kgV) + '">') +
+          '<input inputmode="numeric" aria-label="' + (e.seg ? 'Segundos' : 'Repetições') + ' da série ' + (j + 1) + '" placeholder="' + (e.seg ? 'seg' : 'reps') + '" data-trk="' + i + '_' + j + '" data-trf="r" value="' + esc(L.r ?? '') + '">' +
+          '<button class="tr-ok' + (L.ok ? ' on' : '') + '" type="button" data-trok="' + i + '_' + j + '" aria-label="Marcar série ' + (j + 1) + '">' + (L.ok ? '✓' : 'OK') + '</button></div>';
+      }
+      h += '</div></div>';
+    });
+    box.innerHTML = h;
+  }
+  function renderTreinoVol() {
+    const box = $('#tr-vol'); if (!box) return;
+    box.innerHTML = '<h3>Séries por semana</h3><p class="hint">Contando o trabalho indireto. Tudo dentro da faixa ideal.</p><div class="tr-vol">' +
+      TR_VOL.map(([n, v]) => '<span>' + n + '</span><div class="tr-bar"><i style="width:' + (v / 20 * 100) + '%"></i></div><b>~' + v + '</b>').join('') + '</div>';
+  }
+  const trDieta = (iso) => (S.dieta || []).find((x) => x.id === iso) || null;
+  function renderDieta() {
+    const box = $('#tr-dieta'); if (!box) return;
+    const iso = hojeISO(), D = (trDieta(iso) || {}).refeicoes || {};
+    let kc = 0, pr = 0;
+    const linhas = TR_REF.map((m) => {
+      const st = D[m.id] || {}, op = Math.min(st.op || 0, m.o.length - 1);
+      if (st.ok) { kc += m.k; pr += m.p; }
+      return '<div class="tr-ref"><div><h4>' + m.n + '</h4><p>~' + m.k + ' kcal · ~' + m.p + ' g de proteína' + (m.dica ? ' · ' + m.dica : '') + '</p>' +
+        (m.o.length > 1 ? '<div class="tr-ops">' + m.o.map((o, i) => '<button class="pill" type="button" aria-pressed="' + (i === op) + '" data-trop="' + m.id + '" data-tri="' + i + '">' + o[0] + '</button>').join('') + '</div>' : '') +
+        '<p>' + m.o[op][1] + '</p></div><button class="tr-comi' + (st.ok ? ' on' : '') + '" type="button" data-trcom="' + m.id + '" aria-label="Comi: ' + m.n + '">' + (st.ok ? '✓' : '+') + '</button></div>';
+    }).join('');
+    const barra = (v, a, u) => '<div><div class="row"><span>' + u + '</span><b>' + v + ' <span class="hint" style="font-weight:400">de ' + a + '</span></b></div><div class="tr-bar" style="margin-top:6px;height:10px"><i style="width:' + Math.min(100, v / a * 100) + '%"></i></div></div>';
+    // refeição livre: uma por semana (segunda a domingo)
+    const sem = trSemana(), ini = sem.seg, fim = sem.dom;
+    const usada = (S.dieta || []).find((x) => x.id >= ini && x.id <= fim && x.livre);
+    box.innerHTML = '<h3>Dieta de hoje</h3><p class="hint">~2.300 kcal e ~150 g de proteína. Toque em + quando comer; amanhã começa zerado.</p>' +
+      '<div class="tr-duo">' + barra(kc, 2300, 'Calorias') + barra(pr, 150, 'Proteína (g)') + '</div>' + linhas +
+      '<div class="tr-livre"><span>Refeição livre da semana<br><span class="hint">Uma refeição, não o dia inteiro' + (usada && usada.id !== iso ? ' · usada em ' + dataCurta(usada.id) : '') + '</span></span>' +
+      '<button class="pill" type="button" id="tr-livre" aria-pressed="' + !!usada + '"' + (usada && usada.id !== iso ? ' disabled' : '') + '>' + (usada ? 'Usada ✓' : 'Ainda livre') + '</button></div>';
+  }
+  function renderEvolucao() {
+    const sel = $('#tr-exsel'), box = $('#tr-graf'); if (!sel || !box) return;
+    const hist = {};
+    (S.treinos || []).forEach((t) => Object.entries(t.series || {}).forEach(([n, ss]) => {
+      const kgs = (Array.isArray(ss) ? ss : []).filter((x) => x && x.ok).map((x) => parseNum(x.kg) || 0);
+      if (kgs.length && Math.max(...kgs) > 0) (hist[n] = hist[n] || []).push({ d: t.id, kg: Math.max(...kgs) });
+    }));
+    const nomes = Object.keys(hist).sort();
+    if (!nomes.length) { sel.closest('.field').hidden = true; box.style.height = 'auto'; box.innerHTML = '<p class="hint">Assim que você registrar os primeiros treinos, a evolução de cada exercício aparece aqui.</p>'; return; }
+    sel.closest('.field').hidden = false; box.style.height = '';
+    const atual = nomes.includes(sel.value) ? sel.value : (nomes.includes(S.trEvol) ? S.trEvol : nomes.slice().sort((x, y) => hist[y].length - hist[x].length)[0]);
+    sel.innerHTML = nomes.map((n) => '<option' + (n === atual ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+    const k = hist[atual].sort((a, b) => a.d.localeCompare(b.d));
+    const W = box.clientWidth || 320, H = 190;
+    if (k.length < 2) { box.innerHTML = '<p class="hint" style="padding-top:8px">' + esc(atual) + ': ' + num1.format(k[0].kg) + ' kg em ' + dataCurta(k[0].d) + '. O gráfico aparece a partir do segundo treino.</p>'; return; }
+    const vs = k.map((x) => x.kg), lo = Math.min(...vs) * 0.9, hi = Math.max(...vs) * 1.05 || 1, pl = 34, pb = 20;
+    const X = (i) => pl + (W - pl - 10) * i / (k.length - 1), Y = (v) => 8 + (H - 8 - pb) * (1 - (v - lo) / (hi - lo || 1));
+    const d = k.map((x, i) => (i ? 'H' + X(i).toFixed(1) + ' V' : 'M' + X(i).toFixed(1) + ' ') + Y(x.kg).toFixed(1)).join(' ');
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Carga de ' + esc(atual) + ' ao longo dos treinos">' +
+      [lo, hi].map((v) => '<text style="font-size:10px;fill:var(--muted)" x="0" y="' + (Y(v) + 4) + '">' + Math.round(v) + '</text>').join('') +
+      '<line x1="' + pl + '" x2="' + (W - 10) + '" y1="' + (H - pb) + '" y2="' + (H - pb) + '" stroke="var(--line)"/><path d="' + d + '" fill="none" stroke="var(--invest)" stroke-width="2.6" stroke-linejoin="round"/>' +
+      k.map((x, i) => '<circle cx="' + X(i) + '" cy="' + Y(x.kg) + '" r="3.5" fill="var(--invest)"/>').join('') +
+      '<text style="font-size:10px;fill:var(--muted)" x="' + pl + '" y="' + (H - 4) + '">' + dataCurta(k[0].d) + '</text><text style="font-size:10px;fill:var(--muted)" x="' + (W - 10) + '" y="' + (H - 4) + '" text-anchor="end">' + dataCurta(k[k.length - 1].d) + '</text></svg>';
+  }
+  function renderAbaTreino() { renderTreino(); renderTreinoVol(); renderDieta(); renderEvolucao(); }
+  async function trSalvarTreino(iso, dia) {
+    if (!S.db) return;
+    const doc = trDoc(iso) || { id: iso };
+    const dados = { data: iso, dia, treino: TR_PLANO[dia].n, series: doc.series || {}, atualizadoEm: new Date().toISOString() };
+    try { await S.db.doc('treinos/' + iso).set(dados); } catch (e) { toast('Não consegui salvar o treino. Tente de novo.'); }
+  }
+  function trGarantir(iso) {
+    S.treinos = S.treinos || [];
+    let t = trDoc(iso);
+    if (!t) { t = { id: iso, data: iso, series: {} }; S.treinos.push(t); }
+    t.series = t.series || {};
+    return t;
+  }
+  async function trSalvarDieta(iso, mudar) {
+    S.dieta = S.dieta || [];
+    let d = trDieta(iso);
+    if (!d) { d = { id: iso, data: iso, refeicoes: {} }; S.dieta.push(d); }
+    d.refeicoes = d.refeicoes || {};
+    mudar(d);
+    renderDieta();
+    if (!S.db) return;
+    try { await S.db.doc('dieta/' + iso).set({ data: iso, refeicoes: d.refeicoes, livre: !!d.livre, atualizadoEm: new Date().toISOString() }); } catch (e) { toast('Não consegui salvar a dieta. Tente de novo.'); }
+  }
+
   /* ---------- abas ---------- */
   function abrirAba(t) {
     const antes = S.tab;
@@ -5218,11 +5445,12 @@
       b.setAttribute('aria-selected', String(on));
       b.tabIndex = on ? 0 : -1;
     });
-    ['mes', 'mim', 'patrimonio', 'projetos', 'ajustes'].forEach((id) => { $('#aba-' + id).hidden = id !== t; });
+    ['mes', 'mim', 'patrimonio', 'projetos', 'treino', 'ajustes'].forEach((id) => { $('#aba-' + id).hidden = id !== t; });
     try { localStorage.setItem('caixa-aba', t); } catch (e) { /* sem armazenamento */ }
     if (t === 'patrimonio') renderPatrimonio();
     if (t === 'mim') renderMim();
     if (t === 'projetos') renderProjetos();
+    if (t === 'treino') renderAbaTreino();
     if (t === 'ajustes' && !S.aj.dirty) preencherAjustes();
     // índices: redesenha com a aba já visível (o gráfico mede a largura) e busca o que estiver vencido
     if (t === 'mes') {
@@ -5345,6 +5573,41 @@
   });
 
   $('#btn-compra').addEventListener('click', abrirCompra);
+  $('#aba-treino').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    const sem = trSemana();
+    if (b.dataset.trdia) { S.trDia = b.dataset.trdia; S.trAberto = 0; renderTreino(); return; }
+    if (b.dataset.trab != null) { const i = +b.dataset.trab; S.trAberto = S.trAberto === i ? -1 : i; renderTreino(); return; }
+    if (b.dataset.trok) {
+      const [i, j] = b.dataset.trok.split('_').map(Number), dia = S.trDia, iso = sem[dia], e = trEx(TR_PLANO[dia].ex[i]);
+      const t = trGarantir(iso); const ss = t.series[e.nome] = (t.series[e.nome] || []).slice();
+      while (ss.length < e.s) ss.push({});
+      const L = ss[j] = Object.assign({}, ss[j]);
+      const rIn = document.querySelector('[data-trk="' + i + '_' + j + '"][data-trf="r"]'), kIn = document.querySelector('[data-trk="' + i + '_' + j + '"][data-trf="kg"]');
+      if (!L.ok && rIn && !rIn.value) rIn.value = e.max;
+      if (rIn) L.r = rIn.value;
+      if (kIn) L.kg = kIn.value;
+      L.ok = !L.ok;
+      if (L.ok && ss.slice(0, e.s).every((x) => x && x.ok) && i + 1 < TR_PLANO[dia].ex.length) S.trAberto = i + 1;
+      renderTreino();
+      trSalvarTreino(iso, dia);
+      return;
+    }
+    if (b.dataset.trop) { const id = b.dataset.trop, i = +b.dataset.tri; trSalvarDieta(hojeISO(), (d) => { d.refeicoes[id] = Object.assign({}, d.refeicoes[id], { op: i }); }); return; }
+    if (b.dataset.trcom) { const id = b.dataset.trcom; trSalvarDieta(hojeISO(), (d) => { const st = Object.assign({}, d.refeicoes[id]); st.ok = !st.ok; d.refeicoes[id] = st; }); return; }
+    if (b.id === 'tr-livre') { trSalvarDieta(hojeISO(), (d) => { d.livre = !d.livre; }); return; }
+  });
+  // carga e repetições digitadas ficam guardadas ao sair do campo
+  $('#aba-treino').addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (t.id === 'tr-exsel') { S.trEvol = t.value; renderEvolucao(); return; }
+    if (!t.dataset.trk) return;
+    const [i, j] = t.dataset.trk.split('_').map(Number), dia = S.trDia, iso = trSemana()[dia], e = trEx(TR_PLANO[dia].ex[i]);
+    const doc = trGarantir(iso); const ss = doc.series[e.nome] = (doc.series[e.nome] || []).slice();
+    while (ss.length < e.s) ss.push({});
+    ss[j] = Object.assign({}, ss[j], { [t.dataset.trf]: t.value });
+    trSalvarTreino(iso, dia);
+  });
   $('#btn-gasto').addEventListener('click', () => abrirMov('gasto'));
   $('#btn-entrada').addEventListener('click', () => abrirMov('entrada'));
   $('#mim-saldo').addEventListener('click', (ev) => { if (ev.target.closest('[data-act="editar-saldo"]')) abrirMov('ajuste'); });
@@ -5743,7 +6006,7 @@
     if (qs.get('relatorio')) S.mostrarRelatorio = true;
     if (abaUrl) { abaSalva = abaUrl; history.replaceState(null, '', location.pathname); }
   } catch (e) { /* segue com a aba salva */ }
-  abrirAba(['mes', 'mim', 'patrimonio', 'projetos', 'ajustes'].includes(abaSalva) ? abaSalva : 'mes');
+  abrirAba(['mes', 'mim', 'patrimonio', 'projetos', 'treino', 'ajustes'].includes(abaSalva) ? abaSalva : 'mes');
   $('#mes-nome').textContent = nomeMes(S.mes);
 
   (async () => {
@@ -5776,6 +6039,14 @@
     db.collection('projetos').onSnapshot((snap) => {
       S.projetos = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => String(a.criadoEm).localeCompare(String(b.criadoEm)));
       renderProjetos();
+    }, falhou);
+    db.collection('treinos').onSnapshot((snap) => {
+      S.treinos = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+      if (S.tab === 'treino' && !document.activeElement?.closest?.('#tr-treino')) { renderTreino(); renderEvolucao(); }
+    }, falhou);
+    db.collection('dieta').onSnapshot((snap) => {
+      S.dieta = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+      if (S.tab === 'treino') renderDieta();
     }, falhou);
     db.collection('revendas').onSnapshot((snap) => {
       S.revendas = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
