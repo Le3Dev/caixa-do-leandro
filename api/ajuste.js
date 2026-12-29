@@ -103,13 +103,66 @@ export async function GET(request) {
       const CATS = ['uber', 'ifood', 'restaurante', 'mercado', 'transporte', 'combustivel', 'farmacia', 'compras', 'assinaturas', 'viagem', 'lazer', 'outro'];
       const agora = new Date().toISOString();
       const docs = lista.map((m) => {
-        if (!m || !/^ext-r[0-9a-f]{18}$/.test(String(m.id)) || !['gasto', 'entrada'].includes(m.tipo) || !(Number(m.valor) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(m.data))) throw new ErroPedido('Lançamento inválido.');
+        if (!m || !/^ext-(r[0-9a-f]{18}|[0-9a-f]{24})$/.test(String(m.id)) || !['gasto', 'entrada'].includes(m.tipo) || !(Number(m.valor) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(m.data))) throw new ErroPedido('Lançamento inválido.');
         const d = { tipo: m.tipo, valor: Math.round(Number(m.valor) * 100) / 100, data: m.data, descricao: String(m.descricao || '').slice(0, 80), origem: 'extrato', criadoEm: agora };
         if (m.tipo === 'gasto') d.categoria = CATS.includes(m.categoria) ? m.categoria : 'outro';
         return [m.id, d];
       });
       await alterar((e) => { e.cols.movimentos = e.cols.movimentos || {}; docs.forEach(([id, d]) => { e.cols.movimentos[id] = d; }); });
       return json({ ok: true, gravados: docs.length });
+    }
+    // movDel=<ids separados por vírgula> apaga lançamentos; movCat=<id:categoria,...> troca a categoria
+    if (u.searchParams.has('movDel') || u.searchParams.has('movCat')) {
+      const del = (u.searchParams.get('movDel') || '').split(',').filter(Boolean);
+      const cat = (u.searchParams.get('movCat') || '').split(',').filter(Boolean).map((x) => x.split(':'));
+      let apagados = 0, trocados = 0;
+      const faltou = [];
+      await alterar((e) => {
+        apagados = 0; trocados = 0; faltou.length = 0;
+        const mv = e.cols.movimentos || {};
+        del.forEach((id) => { if (Object.hasOwn(mv, id)) { delete mv[id]; apagados++; } else faltou.push(id); });
+        cat.forEach(([id, c]) => { if (Object.hasOwn(mv, id) && /^[a-z]{2,20}$/.test(c || '')) { mv[id].categoria = c; trocados++; } else faltou.push(id); });
+      });
+      return json({ ok: !faltou.length, apagados, trocados, faltou });
+    }
+    // rec=<id>&valor=&paraMim=&investir=[&data=&mes=&tipo=&nova=1] corrige (ou cria) um recebimento; a aplicação ligada a ele
+    // acompanha com aplicado=<valor>
+    if (u.searchParams.has('rec')) {
+      const id = u.searchParams.get('rec') || '';
+      const num = (k) => { const v = Number(u.searchParams.get(k)); if (!u.searchParams.has(k) || !(v >= 0)) throw new ErroPedido('Valor inválido: ' + k); return Math.round(v * 100) / 100; };
+      if (!/^[A-Za-z0-9_\-]{3,60}$/.test(id)) throw new ErroPedido('Id inválido.');
+      const valor = num('valor'), paraMim = num('paraMim'), investir = num('investir');
+      const aplicado = u.searchParams.has('aplicado') ? num('aplicado') : null;
+      let res = null;
+      await alterar((e) => {
+        const rs = e.cols.recebimentos = e.cols.recebimentos || {};
+        const agora = new Date().toISOString();
+        if (!Object.hasOwn(rs, id)) {
+          const data = u.searchParams.get('data') || '';
+          if (!u.searchParams.has('criar') || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return;
+          rs[id] = { data, mes: data.slice(0, 7), tipo: 'extra', investido: false, investidoEm: null, criadoEm: agora };
+        }
+        Object.assign(rs[id], { valor, paraMim, investir, atualizadoEm: agora });
+        const ap = Object.values(e.cols.aportes || {}).find((a) => a && a.recebId === id);
+        if (aplicado != null && ap) ap.valor = aplicado;
+        res = { rec: rs[id], aporte: ap || null };
+      });
+      if (!res) throw new ErroPedido('Recebimento não encontrado.', 404);
+      return json({ ok: true, ...res });
+    }
+    // novock=AAAA-MM-DD cria um check-in nesse dia com os valores do último (depois é só corrigir com checkin=)
+    if (u.searchParams.has('novock')) {
+      const data = u.searchParams.get('novock') || '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) throw new ErroPedido('Data inválida.');
+      let itens = 0;
+      await alterar((e) => {
+        const cks = e.cols.checkins = e.cols.checkins || {};
+        const ant = Object.keys(cks).filter((k) => k < data).sort().pop();
+        const m = (e.cols.mercado && e.cols.mercado.atual) || {};
+        if (!cks[data]) cks[data] = { data, itens: ant ? structuredClone(cks[ant].itens).map((i) => { delete i.cotaRef; return i; }) : [], cotacaoDolar: Number(m.dolar) || null, salvoEm: new Date().toISOString() };
+        itens = cks[data].itens.length;
+      });
+      return json({ ok: true, data, itens });
     }
     if (u.searchParams.has('saldoMim')) {
       const alvo = Number(u.searchParams.get('saldoMim'));

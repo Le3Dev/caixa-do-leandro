@@ -29,9 +29,9 @@
     ['ifood', ['IFOOD']],
     ['combustivel', ['POSTO']],
     ['transporte', ['TRANSP COLET', 'AUTOPARK', 'ESTACIONAMEN', 'PUCPR', 'RPASS']],
-    ['farmacia', ['DROGARIA', 'FARMACIA', 'DROGASIL', '^RAIA']],
+    ['farmacia', ['DROGARIA', 'FARMACIA', '^FARMAIS', 'DROGASIL', '^RAIA']],
     ['compras', ['AMAZON', 'SHPP', 'SHOPEE', 'MERCADOLIVRE', 'MARKETP', 'MAGALU']],
-    ['assinaturas', ['APPLE', 'NETFLIX', 'SPOTIFY', 'BYTEDANCE', 'GOOGLE', 'YOUTUBE', 'DISNEY', 'PRIME VIDEO', '^HBO']],
+    ['assinaturas', ['APPLE', 'NETFLIX', 'SPOTIFY', 'BYTEDANCE', 'GOOGLE', 'YOUTUBE', 'DISNEY', 'PRIME VIDEO', '^HBO', '^TIM ']],
     ['viagem', ['AIRBNB', 'BOOKING', 'LATAM']],
     ['mercado', ['ANGELONI', 'SUPERMERC', 'HORTA', 'ATACAD', '^ASSAI', 'CARREFOUR']],
     ['restaurante', ['RESTAURANTE', '^RESTA ']],
@@ -42,7 +42,7 @@
   })]);
 
   const M = {
-    salario: 'Salário (já entra pelo app)',
+    salario: 'Salário: lance na aba Mês (aqui contaria duas vezes)',
     aplicacao: 'Aplicação no Cofrinho',
     resgate: 'Resgate do Cofrinho',
     rendimento: 'Rendimento da aplicação automática',
@@ -135,7 +135,7 @@
   /* paginas: [[{ str, x, y, w, h }]] (coordenadas do PDF, y cresce para cima) */
   function interpretar(paginas) {
     const out = { titular: null, periodo: null, saldoConta: null, linhas: [], saldos: [], achouTabela: false, temItau: false };
-    let colValor = null, colSaldo = null, ultimaData = null, esperaSaldoConta = false;
+    let colValor = null, colSaldo = null, ultimaData = null, esperaSaldoConta = false, linhaAntes = '';
     for (const itens of paginas || []) {
       let rodape = false;
       for (const lin of agruparLinhas(itens)) {
@@ -152,7 +152,9 @@
           if (/^SALDO EM CONTA\b/.test(N) && out.saldoConta == null) esperaSaldoConta = true;
           if (!out.titular) {
             const m = /^(.*?)\s*[\d*]{3}\.[\d*]{3}\.[\d*]{3}-[\d*]{2}(?![\d*])/.exec(texto);
-            if (m && /\p{L}/u.test(m[1]) && !/\d/.test(m[1])) out.titular = m[1].trim();
+            if (m && /^CPF:?$/i.test(m[1].trim())) { if (linhaAntes && !/\d/.test(linhaAntes)) out.titular = linhaAntes; } // extrato novo: o nome vem na linha de cima
+            else if (m && /\p{L}/u.test(m[1]) && !/\d/.test(m[1])) out.titular = m[1].trim();
+            linhaAntes = texto.trim();
           }
           if (!out.periodo) {
             const m = /PERIODO DE VISUALIZACAO:?\s*(\d{2}\/\d{2}\/\d{4})\s*ATE\s*(\d{2}\/\d{2}\/\d{4})/.exec(N);
@@ -198,6 +200,8 @@
           if (/^SALDO (DO DIA|ANTERIOR)\b/.test(D) && s != null && dia) out.saldos.push({ data: dia, saldo: s });
           continue;
         }
+        // extrato novo: o saldo do dia é uma linha só com a data e o saldo
+        if (!descricao && data && valor == null && saldo != null) { out.saldos.push({ data, saldo }); continue; }
         if (!descricao || valor == null || valor === 0 || !dia) continue;
         out.linhas.push({ dataLancamento: dia, descricaoOriginal: descricao, valor });
       }
@@ -262,9 +266,19 @@
     }
     return dataLancamento;
   }
+  /* O Itaú trocou os textos do extrato (ex.: "PIX ENVIADO" no lugar de "PIX TRANSF"). Aqui eles voltam para os nomes
+     antigos, que são os que o resto deste arquivo conhece. A chave de cada lançamento continua com o texto original. */
+  const TROCAS = [
+    [/^PIX (?:ENVIADO|RECEBIDO)\s+/i, 'PIX TRANSF '], [/^PIX DEVOLVIDO\s+/i, 'DEV PIX '],
+    [/^(?:PAGAMENTO|RECEBIMENTO) DE PIX QR(?: CODE)?\s+/i, 'PIX QRS '], [/^COMPRA D[ÉE]BITO\s+/i, 'RSCSS '],
+    [/^(?:SA[ÍI]DA|ENTRADA)\s+(?=(?:APLICA[ÇC][ÃA]O|RESGATE)\b)/i, ''], [/^RENDIMENTOS\s+(?=REND PAGO)/i, ''],
+    [/^PAGAMENTO DE FATURA\s+(?=FATURA PAGA)/i, ''], [/^D[ÉE]BITO AUTOM[ÁA]TICO FATURA\s+/i, 'FATURA PAGA '],
+    [/^TED ENVIADA\b/i, 'TED D'], [/^TED RECEBIDA\b/i, 'TED C'], [/^PAGAMENTO DE BOLETO\s+/i, ''],
+  ];
+  const canonico = (s) => TROCAS.reduce((t, [de, para]) => t.replace(de, para), String(s));
   const semPontaSolta = (s) => String(s).replace(/[\s.\-–*/]+$/, '').trim();
   function limpar(original, tipo) {
-    const r = semPontaSolta(separarData(original).resto);
+    const r = canonico(semPontaSolta(separarData(original).resto));
     const N = norm(r);
     let m;
     if (/^(REMUNERACAO|SALARIO)\b/.test(N)) return 'Salário';
@@ -283,14 +297,14 @@
   /* Chave do estabelecimento: sem acento, sem a data colada, sem o prefixo do meio de pagamento, em minúsculas.
      Ex.: 'PIX QRS UBER DO BRA29/10' -> 'uber do bra'; 'RSCSS DROGARIAS NI2410' -> 'drogarias ni'. */
   function padraoDe(descricaoOriginal) {
-    let N = norm(separarData(String(descricaoOriginal == null ? '' : descricaoOriginal).replace(/\s+/g, ' ').trim()).resto);
+    let N = canonico(norm(separarData(String(descricaoOriginal == null ? '' : descricaoOriginal).replace(/\s+/g, ' ').trim()).resto));
     N = N.replace(/^(PIX QRS|PAY|RSCSS|RSHOP|RPASS)\s+/, '');
     if (/^TED\b/.test(N)) N = N.replace(/^(TED\s*[A-Z]?\s*INT).*$/, '$1');
     N = N.replace(/X{3,}[\s\d]*$/, '');
     return semPontaSolta(N).toLowerCase();
   }
   const normPadrao = (p) => String(p == null ? '' : p).replace(/\s+/g, ' ').trim().toLowerCase();
-  const nomeBase = (padrao) => padrao.replace(/^(pix transf|dev pix)\s+/, '').toUpperCase();
+  const nomeBase = (padrao) => padrao.replace(/^(pix transf|dev pix|ted [cd])\s+/, '').toUpperCase();
   const nomesCasam = (a, b) => !!a && !!b && (a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))));
 
   /* ---------- 3) lançamentos (chave estável + id) ---------- */
@@ -390,7 +404,7 @@
     if (!T) return () => false;
     const minimo = Math.min(7, T.split(' ')[0].length);
     return (x) => {
-      if (x.tl !== 'pixTransf' && x.tl !== 'dev' && x.tl !== 'pixQrs') return false;
+      if (x.tl !== 'pixTransf' && x.tl !== 'dev' && x.tl !== 'pixQrs' && x.tl !== 'ted') return false;
       const nome = nomeBase(x.p);
       return nome.length >= minimo && T.startsWith(nome);
     };
@@ -402,7 +416,7 @@
       l.categoria = l.tipo === 'gasto' && categoria && ctx.catValida(categoria) ? categoria : null;
     };
     const info = lista.map((l) => {
-      const N = norm(l.descricaoOriginal);
+      const N = canonico(norm(l.descricaoOriginal));
       return { l, N, tl: tipoDaLinha(N), p: padraoDe(l.descricaoOriginal), motivoAntes: l.motivo, estrutural: false, par: null, repetido: false };
     });
     // a) dinheiro que continua seu: salário, Cofrinho, rendimento, transferências entre as suas contas
@@ -413,7 +427,7 @@
       else if (x.tl === 'rendimento') motivo = M.rendimento;
       else if (x.tl === 'aplicAut') motivo = M.aplicAut;
       else if (ctx.ehPropria(x)) motivo = M.propria;
-      if (motivo) { marcar(x.l, 'ignorar', motivo, null); x.estrutural = true; }
+      if (motivo) { marcar(x.l, 'ignorar', motivo, null); x.estrutural = true; x.seu = true; }
     });
     // b) compra + "DEV PIX" do mesmo estabelecimento e valor: os dois ficam de fora
     info.filter((x) => !x.estrutural && x.tl === 'dev')
@@ -571,7 +585,7 @@
     const movs = (Array.isArray(op.movs) ? op.movs : []).filter((m) => m && typeof m === 'object');
     const fixos = (Array.isArray(op.fixos) ? op.fixos : []).filter((f) => f && typeof f === 'object');
     const regras = new Map();
-    (Array.isArray(op.regras) ? op.regras : []).forEach((r) => { if (r && r.padrao) regras.set(normPadrao(r.padrao), r); });
+    (Array.isArray(op.regras) ? op.regras : []).forEach((r) => { if (r && r.padrao) { regras.set(normPadrao(r.padrao), r); regras.set(padraoDe(r.padrao), r); } });
     const lancs = (Array.isArray(op.lancamentos) ? op.lancamentos : []).filter((l) => l && l.chave && l.id).map((l) => Object.assign({}, l));
     const porNome = propriaPorNome(ultima && ultima.titular);
     const info = classificar(lancs, { ehPropria: (x) => x.motivoAntes === M.propria || porNome(x), regras, catValida: (c) => validas.has(c) });
@@ -579,6 +593,15 @@
     const ids = new Set(movs.map((m) => m.id).filter(Boolean));
     const chaves = new Set(movs.map((m) => m.chaveExtrato).filter(Boolean));
     const jaFoi = (x) => ids.has(x.l.id) || chaves.has(x.l.chave);
+    // lançamentos do extrato gravados sem a chave: valem pelo dia, tipo e valor (um para um)
+    const semChave = movs.filter((m) => m.origem === 'extrato' && !m.chaveExtrato);
+    const doPdf = new Set(info.map((x) => x.l.id));
+    const livres = semChave.filter((m) => !doPdf.has(m.id));
+    info.forEach((x) => {
+      if (ids.has(x.l.id) || chaves.has(x.l.chave)) return;
+      const i = livres.findIndex((m) => m.tipo === x.l.tipo && m.data === x.l.data && centavos(m.valor) === centavos(x.l.valor));
+      if (i >= 0) { livres.splice(i, 1); ids.add(x.l.id); }
+    });
     const itens = info.filter((x) => !jaFoi(x));
     const jaImportados = info.length - itens.length;
 
@@ -593,14 +616,14 @@
 
     // parece já lançado: gasto salvo sem chaveExtrato (à mão ou de um fixo), mesmo valor e data a até 3 dias
     const nomeFixo = (id) => { const f = fixos.find((x) => x.id === id); return f && f.nome ? String(f.nome) : ''; };
-    const salvos = movs.filter((m) => m.tipo === 'gasto' && !m.chaveExtrato && m.origem !== 'extrato' && Number(m.valor) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(m.data || '')));
+    const salvos = movs.filter((m) => (m.tipo === 'gasto' || m.tipo === 'entrada') && !m.chaveExtrato && m.origem !== 'extrato' && Number(m.valor) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(m.data || '')));
     const usados = new Set();
-    itens.filter((x) => x.l.tipo === 'gasto' && x.l.acao !== 'ignorar')
+    itens.filter((x) => x.l.acao !== 'ignorar')
       .sort((a, b) => a.l.data.localeCompare(b.l.data))
       .forEach((x) => {
         let melhor = null, dist = Infinity;
         salvos.forEach((m) => {
-          if (usados.has(m) || Math.abs(centavos(m.valor) - centavos(x.l.valor)) > 1) return;
+          if (usados.has(m) || m.tipo !== x.l.tipo || Math.abs(centavos(m.valor) - centavos(x.l.valor)) > 100) return; // à mão costuma ir arredondado
           const d = Math.abs(diasEntre(m.data, x.l.data));
           if (d <= JANELA_REPETIDO && d < dist) { melhor = m; dist = d; }
         });
@@ -703,7 +726,7 @@
             categorias.map((c) => '<option value="' + esc(c[0]) + '"' + (c[0] === l.categoria ? ' selected' : '') + '>' + esc(c[1]) + '</option>').join('') + '</select>'
           : '<span>Entrada</span>';
         return '<div class="ext-imp-item' + (it.marcado ? '' : ' off') + (gasto && !l.categoria && it.marcado ? ' semcat' : '') + '" data-k="' + it.k + '">' +
-          '<input type="checkbox" class="ext-imp-chk" id="' + idc + '" data-k="' + it.k + '"' + (it.marcado ? ' checked' : '') + '>' +
+          '<input type="checkbox" class="ext-imp-chk" id="' + idc + '" data-k="' + it.k + '"' + (it.marcado ? ' checked' : '') + (it.x.seu ? ' disabled' : '') + '>' +
           '<div class="ext-imp-corpo">' +
           '<label class="ext-imp-l1" for="' + idc + '"><span class="ext-imp-nome">' + esc(l.descricao) + '</span>' +
           '<span class="ext-imp-valor' + (gasto ? '' : ' t-invest') + '">' + (gasto ? '− ' : '+ ') + esc(R(l.valor)) + '</span></label>' +
@@ -742,7 +765,7 @@
       });
       if (ignorados.length) {
         html += '<details class="card ext-imp-ign"><summary class="ext-imp-ign-tit"></summary>' +
-          '<p class="hint">Salário, Cofrinho, rendimentos, transferências entre as suas contas e compras devolvidas. Marque se quiser importar algum.</p>' +
+          '<p class="hint">Salário, Cofrinho, rendimentos, transferências entre as suas contas e compras devolvidas. Salário, Cofrinho e transferências suas não dá para marcar: contariam o mesmo dinheiro duas vezes.</p>' +
           '<div class="ext-imp-lista">' + ignorados.map(linhaHtml).join('') + '</div></details>';
       }
       html += '<div class="ext-imp-barra"><p class="err ext-imp-erro" role="alert" hidden></p><div class="actions">' +

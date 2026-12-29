@@ -2038,6 +2038,7 @@
     S.receb.forEach((r) => { if (r.data > ck.data && r.data <= iso) mexer(Number(r.valor) || 0); });
     S.movs.forEach((m) => {
       if (m.data > iso || !depoisDoCheckin(ck, m.data, m.criadoEm)) return;
+      if (m.origem === 'extrato' && m.data === ck.data) return; // importar o extrato depois do check-in do dia não mexe no saldo já informado
       if (m.tipo === 'gasto') mexer(-(Number(m.valor) || 0));
       else if (m.tipo === 'entrada') mexer(Number(m.valor) || 0);
     });
@@ -5058,7 +5059,7 @@
     rolar(card);
     try {
       if (!/pdf$/i.test(arquivo.type || '') && !/\.pdf$/i.test(arquivo.name || '')) throw new Error('Esse arquivo não é PDF. Baixe o extrato da conta no app do Itaú, em PDF, e tente de novo.');
-      try { await carregarScript('/extrato.js?v=1'); } catch (e) { throw new Error('Não consegui abrir o leitor de extrato. Confira a internet e tente de novo.'); }
+      try { await carregarScript('/extrato.js?v=2'); } catch (e) { throw new Error('Não consegui abrir o leitor de extrato. Confira a internet e tente de novo.'); }
       const ex = window.caixaExtrato;
       if (!ex || typeof ex.ler !== 'function' || typeof ex.abrirRevisao !== 'function') throw new Error('O leitor de extrato não carregou direito. Recarregue o app e tente de novo.');
       const lido = await ex.ler(arquivo);
